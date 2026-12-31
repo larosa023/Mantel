@@ -154,7 +154,7 @@ internal static class Scenes
             Make("timer", new() { ["mode"] = "pomodoro", ["_started"] = DateTime.UtcNow.AddMinutes(-9).Ticks.ToString(), ["_banked"] = "0" }),
             Make("headlines", new() { ["feed"] = "espn-nba", ["count"] = "5" }),
             Make("system-stats", new() { ["processes"] = "3", ["uptime"] = "true" }),
-            Make("launcher", new() { ["title"] = "Apps", ["apps"] = "Amplite|amplite.exe\nFullcourt|https://nbafullcourty.netlify.app\nBluebeam Revu|revu.exe\nExcel|excel.exe\nEmber|ember.exe\nDownloads|C:\\Users\nPlanSwift|planswift.exe" }),
+            Make("launcher", new() { ["title"] = "Apps", ["apps"] = "Amplite|amplite.exe\nFullcourt|https://larosa023.github.io/fullcourt/\nBluebeam Revu|revu.exe\nExcel|excel.exe\nEmber|ember.exe\nDownloads|C:\\Users\nPlanSwift|planswift.exe" }),
         };
     }
 

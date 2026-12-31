@@ -26,6 +26,7 @@ internal sealed class GameView
     private readonly HttpClient _http;
     private readonly Dictionary<string, Bitmap> _logos;
     private readonly string _site;
+    private readonly string _api;
     private readonly string _league;
     private readonly string _id;
     private readonly Action _back;
@@ -43,13 +44,14 @@ internal sealed class GameView
     private bool _scoringOnly;
     private int _playsShown = 25;
 
-    public GameView(HttpClient http, Dictionary<string, Bitmap> logos, string site, string league, string id,
+    public GameView(HttpClient http, Dictionary<string, Bitmap> logos, string site, string api, string league, string id,
                     Action back, Action<string> openFullcourt, string tab = "overview")
     {
         _tab = tab;
         _http = http;
         _logos = logos;
         _site = site;
+        _api = api;
         _league = league;
         _id = id;
         _back = back;
@@ -152,7 +154,7 @@ internal sealed class GameView
             var wait = TimeSpan.FromSeconds(30);
             try
             {
-                var json = await _http.GetStringAsync($"{_site}/api/game?league={_league}&id={_id}", ct);
+                var json = await _http.GetStringAsync($"{_api}/api/game?league={_league}&id={_id}", ct);
                 var game = Parse(json) ?? throw new InvalidDataException("No game in the response.");
                 await Dispatcher.UIThread.InvokeAsync(() => { _game = game; Render(); });
                 _ = LoadLogosAsync(game, ct);

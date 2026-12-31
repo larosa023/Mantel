@@ -18,7 +18,11 @@ namespace Mantel.Widgets.Scores;
 /// </summary>
 public sealed class ScoresWidget : IWidget
 {
-    public const string DefaultSite = "https://nbafullcourty.netlify.app";
+    /// <summary>Where games open.</summary>
+    public const string DefaultSite = "https://larosa023.github.io/fullcourt";
+
+    /// <summary>Fullcourt's own service, which the scores come from (its api/ folder).</summary>
+    private const string Api = "https://fullcourt-api.anthonylarosa880.workers.dev";
     private const double Width = Mantel.UI.WidgetCard.ContentWidth;
 
     private static readonly HttpClient Http = CreateClient();
@@ -54,7 +58,9 @@ public sealed class ScoresWidget : IWidget
     private string League => Opt("league", "nba");
     private string Teams => Opt("teams", "").Replace(" ", "").ToUpperInvariant();
     private int Max => int.TryParse(Opt("max", "6"), out var m) ? Math.Clamp(m, 1, 15) : 6;
-    private string Site => Opt("site", DefaultSite).TrimEnd('/');
+    // Fullcourt left Netlify in Dec 2026: an address saved from before then means the default
+    private string Site => Opt("site", DefaultSite) is var s && s.Contains("nbafullcourty.netlify.app", StringComparison.OrdinalIgnoreCase)
+        ? DefaultSite : s.TrimEnd('/');
     private bool HideWhenEmpty => Opt("hideWhenEmpty", "false") == "true";
 
     /// <summary>"web" opens games in the browser; "app" in the installed Fullcourt app.</summary>
@@ -168,7 +174,7 @@ public sealed class ScoresWidget : IWidget
     {
         _cts?.Cancel(); // the list doesn't need to refresh while it's hidden
         _game?.Stop();
-        _game = new GameView(Http, Logos, Site, League, g.Id, ShowList,
+        _game = new GameView(Http, Logos, Site, Api, League, g.Id, ShowList,
             url => Mantel.Integrations.FullcourtLauncher.Open(url, OpenIn), Opt("previewTab", "overview"));
         _host.Content = _game.View;
         _game.Start();
@@ -206,7 +212,7 @@ public sealed class ScoresWidget : IWidget
             var wait = TimeSpan.FromMinutes(2);
             try
             {
-                var url = $"{Site}/api/scores?league={League}" + (_offset != 0 ? $"&offset={_offset}" : "") +
+                var url = $"{Api}/api/scores?league={League}" + (_offset != 0 ? $"&offset={_offset}" : "") +
                           (Teams.Length > 0 ? $"&teams={Uri.EscapeDataString(Teams)}" : "");
                 var json = await Http.GetStringAsync(url, ct);
                 var board = Parse(json);
@@ -455,7 +461,7 @@ public sealed class ScoresWidget : IWidget
 
         var install = new Button { Content = "Open Fullcourt to install it", Margin = new Thickness(0, 8, 0, 0), IsVisible = installed is null };
         install.Classes.Add("ghost");
-        install.Click += (_, _) => AppInfo.OpenUrl(ctx.Get("site", DefaultSite));
+        install.Click += (_, _) => AppInfo.OpenUrl(DefaultSite + "/");
 
         return new StackPanel { Children = { choice, status, install } };
     }
